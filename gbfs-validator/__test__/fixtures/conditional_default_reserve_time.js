@@ -15,8 +15,8 @@ function build(opts = {}) {
               url: `http://${request.hostname}/system_information.json`
             },
             {
-              name: 'station_information',
-              url: `http://${request.hostname}/station_information.json`
+              name: 'vehicle_status',
+              url: `http://${request.hostname}/vehicle_status.json`
             },
             {
               name: 'vehicle_types',
@@ -125,6 +125,27 @@ function build(opts = {}) {
             },
             default_pricing_plan_id: 'car_plan_2',
             pricing_plan_ids: ['car_plan_2']
+          }
+        ]
+      }
+    }
+  })
+
+  app.get('/vehicle_status.json', async function(request, reply) {
+    return {
+      last_updated: "2024-05-23T15:30:00Z",
+      ttl: 0,
+      version: '3.1-RC3',
+      data: {
+        vehicles: [
+          {
+            vehicle_id: 'scooter1',
+            last_reported: "2024-05-23T15:30:00Z",
+            lat: 12.345678,
+            lon: 56.789012,
+            is_reserved: false,
+            is_disabled: false,
+            vehicle_type_id: 'abc123'
           }
         ]
       }

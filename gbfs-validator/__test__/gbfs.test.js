@@ -554,7 +554,7 @@ describe('required default_reserve_time on reservation price existing v3.1-RC3',
         summary: expect.objectContaining({
           version: { detected: '3.1-RC3', validated: '3.1-RC3' },
           hasErrors: true,
-          errorsCount: 20
+          errorsCount: 4
         }),
         files: expect.arrayContaining([
           expect.objectContaining(
@@ -596,6 +596,56 @@ describe('required default_reserve_time on reservation price existing v3.1-RC3',
               ])
             }
           )
+        ])
+      })
+    })
+  })
+})
+
+describe('station_information listed without station_status or vehicle_status v3.1-RC3', () => {
+  beforeAll(async () => {
+    gbfsFeedServer = require('./fixtures/missing_status_feeds')()
+
+    await gbfsFeedServer.listen(serverOpts)
+
+    return gbfsFeedServer
+  })
+
+  afterAll(() => {
+    return gbfsFeedServer.close()
+  })
+
+  test('gbfs.json feeds should require station_status or vehicle_status', () => {
+    const url = `http://${gbfsFeedServer.server.address().address}:${
+      gbfsFeedServer.server.address().port
+    }`
+    const gbfs = new GBFS(`${url}/gbfs.json`)
+
+    expect.assertions(1)
+
+    return gbfs.validation().then((result) => {
+      expect(result).toMatchObject({
+        summary: expect.objectContaining({
+          version: { detected: '3.1-RC3', validated: '3.1-RC3' },
+          hasErrors: true
+        }),
+        files: expect.arrayContaining([
+          expect.objectContaining({
+            file: 'gbfs.json',
+            errors: expect.arrayContaining([
+              expect.objectContaining({
+                instancePath: '/data/feeds',
+                schemaPath: '#/properties/data/properties/feeds/allOf/0/anyOf',
+                message: 'must match a schema in anyOf'
+              }),
+              expect.objectContaining({
+                instancePath: '/data/feeds',
+                schemaPath:
+                  '#/properties/data/properties/feeds/allOf/1/then/contains',
+                message: 'must contain at least 1 valid item(s)'
+              })
+            ])
+          })
         ])
       })
     })
