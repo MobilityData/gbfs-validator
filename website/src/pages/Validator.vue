@@ -25,6 +25,7 @@ const state = reactive({
   },
   versions: [
     { value: null, text: 'auto-detection' },
+    { value: '3.1', text: 'v3.1' },
     { value: '3.1-RC3', text: 'v3.1-RC3' },
     { value: '3.0', text: 'v3.0' },
     { value: '2.3', text: 'v2.3' },
