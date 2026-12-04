@@ -9,6 +9,10 @@ All contributions to this project are welcome. To propose changes, we encourage 
 3. Propose changes by opening a new pull request.
    If you're looking for somewhere to start, check out the issues labeled "Good first issue" or Community.
 
+# Contributor License Agreement
+
+Before your pull request can be merged, you need to sign the [MobilityData Contributor License Agreement](https://cla-assistant.io/MobilityData/gbfs-validator). The CLA assistant bot comments on your pull request with a link if you haven't signed it yet.
+
 # Issue and PR templates
 
 We encourage contributors to format pull request titles following the [Conventional Commit Specification](https://www.conventionalcommits.org/en/v1.0.0/).
