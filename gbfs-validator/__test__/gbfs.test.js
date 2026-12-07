@@ -528,6 +528,47 @@ describe('conditional vehicle_types file', () => {
   })
 })
 
+describe('required default_reserve_time on reservation price existing v3.2-RC', () => {
+  beforeAll(async () => {
+    gbfsFeedServer = require('./fixtures/conditional_default_reserve_time')()
+
+    await gbfsFeedServer.listen(serverOpts)
+
+    return gbfsFeedServer
+  })
+
+  afterAll(() => {
+    return gbfsFeedServer.close()
+  })
+
+  test('default_reserve_time should be required when reservation price is set', async () => {
+    const url = `http://${gbfsFeedServer.server.address().address}:${
+      gbfsFeedServer.server.address().port
+    }`
+    const result = await new GBFS(`${url}/gbfs.json`).validation()
+    const errorsOf = (file) =>
+      result.files.find((f) => f.file === file).languages[0].errors
+
+    expect(result.summary).toMatchObject({
+      version: { detected: '3.2-RC', validated: '3.2-RC' },
+      hasErrors: true
+    })
+    expect(
+      errorsOf('vehicle_types.json')
+        .filter((e) => e.params.missingProperty === 'default_reserve_time')
+        .map((e) => e.instancePath)
+    ).toEqual(['/data/vehicle_types/0'])
+    expect(errorsOf('system_pricing_plans.json')).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          instancePath: '/data/plans/3',
+          message: 'must NOT be valid'
+        })
+      ])
+    )
+  })
+})
+
 describe('station_information listed without station_status or vehicle_status v3.1', () => {
   beforeAll(async () => {
     gbfsFeedServer = require('./fixtures/missing_status_feeds')()

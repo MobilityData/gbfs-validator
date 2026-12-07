@@ -38,7 +38,21 @@ class MockRequests {
                 version: '3.2-RC',
                 url: `${basePath}/gbfs.json`
               }
-            ]
+            ],
+            area: {
+              type: 'MultiPolygon',
+              coordinates: [
+                [
+                  [
+                    [13.10821, 52.58563],
+                    [13.77993, 52.43458],
+                    [13.08165, 52.38793],
+                    [13.10821, 52.58563]
+                  ]
+                ]
+              ]
+            },
+            country_code: 'DE'
           }
         ]
       }
@@ -216,6 +230,7 @@ class MockRequests {
               }
             ],
             default_reserve_time: 30,
+            min_age: 14,
             return_type: ['any_station', 'free_floating'],
             vehicle_assets: {
               icon_url: 'https://www.example.com/assets/icon_bicycle.svg',
@@ -314,6 +329,7 @@ class MockRequests {
             cross_street: '2nd Street',
             region_id: 'region1',
             post_code: '12345',
+            city: 'Portland, OR',
             station_opening_hours: 'Su-Th 05:00-22:00; Fr-Sa 05:00-01:00',
             rental_methods: ['creditcard', 'phone'],
             is_virtual_station: true,
@@ -606,6 +622,7 @@ class MockRequests {
                 interval: 5
               }
             ],
+            reservation_price_per_min: 0.15,
             surge_pricing: false
           },
           {
@@ -639,7 +656,12 @@ class MockRequests {
                 interval: 1
               }
             ],
-            surge_pricing: false
+            surge_pricing: false,
+            fare_capping: {
+              duration: 720,
+              price: 15.0
+            },
+            max_rental_duration: 120
           }
         ]
       }
