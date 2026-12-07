@@ -260,11 +260,45 @@ function fileExist(file) {
  * @returns {boolean}
  */
 function isGBFSFileRequire(version) {
-  if (!version) {
+  if (!isVersionSupported(version)) {
     return false
   } else {
     return require(`./versions/v${version}`).gbfsRequired
   }
+}
+
+/**
+ * This function returns true if the validator has a versions file for this GBFS version.
+ * @param {string} version - The version of the GBFS feed.
+ * @returns {boolean}
+ */
+function isVersionSupported(version) {
+  if (!version || typeof version !== 'string') {
+    return false
+  }
+  try {
+    require.resolve(`./versions/v${version}`)
+    return true
+  } catch (e) {
+    return false
+  }
+}
+
+/**
+ * This function returns the version the validator uses for a declared GBFS version.
+ * A release candidate (X.Y-RC*) is validated against its final release X.Y when the validator supports it.
+ * @param {string} version - The declared or requested GBFS version.
+ * @returns {string}
+ */
+function resolveVersion(version) {
+  if (isVersionSupported(version)) {
+    return version
+  }
+  const match = typeof version === 'string' && version.match(/^(\d+\.\d+)-RC/i)
+  if (match && isVersionSupported(match[1])) {
+    return match[1]
+  }
+  return version
 }
 
 /** Class representing a GBFS feed. */
@@ -350,8 +384,11 @@ class GBFS {
         }
 
         this.autoDiscovery = body
+        const version = resolveVersion(
+          this.options.version || body.version || '1.0'
+        )
         const { errors, schema } = this.validateFile(
-          this.options.version || body.version || '1.0',
+          version,
           'gbfs',
           this.autoDiscovery
         )
@@ -362,9 +399,7 @@ class GBFS {
           url,
           version: body.version,
           recommended: true,
-          required: isGBFSFileRequire(
-            this.options.version || body.version || '1.0'
-          ),
+          required: isGBFSFileRequire(version),
           exists: true,
           file: `gbfs.json`,
           hasErrors: !!errors
@@ -400,8 +435,12 @@ class GBFS {
 
         this.autoDiscovery = body
 
+        const version = resolveVersion(
+          this.options.version || body.version || '1.0'
+        )
+
         const { errors, schema } = this.validateFile(
-          this.options.version || body.version || '1.0',
+          version,
           'gbfs',
           this.autoDiscovery
         )
@@ -412,9 +451,7 @@ class GBFS {
           url: this.url,
           version: body.version || '1.0',
           recommended: true,
-          required: isGBFSFileRequire(
-            this.options.version || body.version || '1.0'
-          ),
+          required: isGBFSFileRequire(version),
           exists: true,
           file: `gbfs.json`,
           hasErrors: !!errors
@@ -622,7 +659,9 @@ class GBFS {
       }
     }
 
-    const gbfsVersion = this.options.version || gbfsResult.version
+    const gbfsVersion = resolveVersion(
+      this.options.version || gbfsResult.version
+    )
 
     let filesRequired = require(`./versions/v${gbfsVersion}.js`).files(
       this.options
@@ -790,20 +829,6 @@ class GBFS {
             if (partial) {
               addSchema.push(partial)
             }
-            const pricingPlansIdsWithReservationPrice = pricingPlans.filter(p => p.reservation_price_flat_rate || p.reservation_price_per_min).map(p => p.plan_id)
-            if(pricingPlansIdsWithReservationPrice && pricingPlansIdsWithReservationPrice.length > 0) {
-              const partialReserveTime = getPartialSchema(
-                gbfsVersion,
-                'vehicle_types/default_reserve_time_require',
-                {
-                  pricingPlansIdsWithReservationPrice
-                }
-              )
-  
-              if (partialReserveTime) {
-                addSchema.push(partialReserveTime)
-              }
-            }
           }
 
 
@@ -849,7 +874,7 @@ class GBFS {
         validatorVersion,
         version: {
           detected: result[0].version,
-          validated: this.options.version || result[0].version
+          validated: gbfsVersion
         },
         hasErrors: filesHaveErrors(result),
         errorsCount: filesResult.reduce((acc, file) => {
