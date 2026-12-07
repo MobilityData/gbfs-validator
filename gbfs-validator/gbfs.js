@@ -260,10 +260,11 @@ function fileExist(file) {
  * @returns {boolean}
  */
 function isGBFSFileRequire(version) {
-  if (!isVersionSupported(version)) {
+  const resolved = resolveVersion(version)
+  if (!isVersionSupported(resolved)) {
     return false
   } else {
-    return require(`./versions/v${version}`).gbfsRequired
+    return require(`./versions/v${resolved}`).gbfsRequired
   }
 }
 
