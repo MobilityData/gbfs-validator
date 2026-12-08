@@ -7,7 +7,7 @@ function build(opts = {}) {
     return {
       last_updated: "2024-05-23T15:30:00Z",
       ttl: 0,
-      version: '3.1-RC3',
+      version: '3.2-RC',
       data: {
           feeds: [
             {
@@ -36,7 +36,7 @@ function build(opts = {}) {
     return {
       last_updated: "2024-05-23T15:30:00Z",
       ttl: 0,
-      version: '3.1-RC3',
+      version: '3.2-RC',
       data: {
         system_id: 'shared_bike',
         name: [
@@ -57,7 +57,7 @@ function build(opts = {}) {
     return {
       last_updated: "2024-05-23T15:30:00Z",
       ttl: 0,
-      version: '3.1-RC3',
+      version: '3.2-RC',
       data: {
         vehicle_types: [
           {
@@ -135,7 +135,7 @@ function build(opts = {}) {
     return {
       last_updated: "2024-05-23T15:30:00Z",
       ttl: 0,
-      version: '3.1-RC3',
+      version: '3.2-RC',
       data: {
         vehicles: [
           {
@@ -156,7 +156,7 @@ function build(opts = {}) {
     return {
       last_updated: "2024-05-23T15:30:00Z",
       ttl: 0,
-      version: '3.1-RC3',
+      version: '3.2-RC',
       data: {
         plans: [
           {

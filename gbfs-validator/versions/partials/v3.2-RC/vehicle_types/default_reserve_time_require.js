@@ -1,9 +1,9 @@
 module.exports = ({ pricingPlansIdsWithReservationPrice }) => {
   const partial = {
-    $id: 'pricing_plan_id.json#',
+    $id: 'default_reserve_time_require.json#',
     $merge: {
       source: {
-        $ref: 'https://github.com/MobilityData/gbfs-json-schema/blob/master/v3.1-RC3/vehicle_types.json'
+        $ref: 'https://github.com/MobilityData/gbfs/blob/v3.2-RC/gbfs.md#vehicle_typesjson'
       },
       with: {
         properties: {

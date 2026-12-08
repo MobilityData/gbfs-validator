@@ -7,7 +7,7 @@ function build(opts = {}) {
     return {
       last_updated: "2024-05-23T15:30:00Z",
       ttl: 0,
-      version: '3.1-RC3',
+      version: '3.1',
       data: {
         // station_information is listed without station_status or vehicle_status
         feeds: [
@@ -28,7 +28,7 @@ function build(opts = {}) {
     return {
       last_updated: "2024-05-23T15:30:00Z",
       ttl: 0,
-      version: '3.1-RC3',
+      version: '3.1',
       data: {
         system_id: 'shared_bike',
         name: [
@@ -49,7 +49,7 @@ function build(opts = {}) {
     return {
       last_updated: "2024-05-23T15:30:00Z",
       ttl: 0,
-      version: '3.1-RC3',
+      version: '3.1',
       data: {
         stations: [
           {

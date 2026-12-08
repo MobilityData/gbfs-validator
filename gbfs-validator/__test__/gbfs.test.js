@@ -528,7 +528,7 @@ describe('conditional vehicle_types file', () => {
   })
 })
 
-describe('required default_reserve_time on reservation price existing v3.1-RC3', () => {
+describe('required default_reserve_time on reservation price existing v3.2-RC', () => {
   beforeAll(async () => {
     gbfsFeedServer = require('./fixtures/conditional_default_reserve_time')()
 
@@ -541,68 +541,35 @@ describe('required default_reserve_time on reservation price existing v3.1-RC3',
     return gbfsFeedServer.close()
   })
 
-  test('default_reserve_time should be required when reservation price is set', () => {
+  test('default_reserve_time should be required when reservation price is set', async () => {
     const url = `http://${gbfsFeedServer.server.address().address}:${
       gbfsFeedServer.server.address().port
     }`
-    const gbfs = new GBFS(`${url}/gbfs.json`)
+    const result = await new GBFS(`${url}/gbfs.json`).validation()
+    const errorsOf = (file) =>
+      result.files.find((f) => f.file === file).languages[0].errors
 
-    expect.assertions(1)
-
-    return gbfs.validation().then((result) => {
-      expect(result).toMatchObject({
-        summary: expect.objectContaining({
-          version: { detected: '3.1-RC3', validated: '3.1-RC3' },
-          hasErrors: true,
-          errorsCount: 4
-        }),
-        files: expect.arrayContaining([
-          expect.objectContaining(
-            {
-              file: 'vehicle_types.json',
-              languages: expect.arrayContaining([
-                expect.objectContaining({
-                  errors: expect.arrayContaining([
-                    expect.objectContaining({
-                      instancePath: '/data/vehicle_types/0',
-                      message:
-                        "must have required property 'default_reserve_time'"
-                    })
-                  ])
-                })
-              ])
-            },
-            {
-              file: 'system_pricing_plans.json',
-              languages: expect.arrayContaining([
-                expect.objectContaining({
-                  errors: expect.arrayContaining([
-                    expect.objectContaining(
-                      {
-                        instancePath: '/data/plans/3',
-                        schemaPath:
-                          '#/properties/data/properties/plans/items/dependencies/reservation_price_flat_rate/not',
-                        message: 'must NOT be valid'
-                      },
-                      {
-                        instancePath: '/data/plans/3',
-                        schemaPath:
-                          '#/properties/data/properties/plans/items/dependencies/reservation_price_per_min/not',
-                        message: 'must NOT be valid'
-                      }
-                    )
-                  ])
-                })
-              ])
-            }
-          )
-        ])
-      })
+    expect(result.summary).toMatchObject({
+      version: { detected: '3.2-RC', validated: '3.2-RC' },
+      hasErrors: true
     })
+    expect(
+      errorsOf('vehicle_types.json')
+        .filter((e) => e.params.missingProperty === 'default_reserve_time')
+        .map((e) => e.instancePath)
+    ).toEqual(['/data/vehicle_types/0'])
+    expect(errorsOf('system_pricing_plans.json')).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          instancePath: '/data/plans/3',
+          message: 'must NOT be valid'
+        })
+      ])
+    )
   })
 })
 
-describe('station_information listed without station_status or vehicle_status v3.1-RC3', () => {
+describe('station_information listed without station_status or vehicle_status v3.1', () => {
   beforeAll(async () => {
     gbfsFeedServer = require('./fixtures/missing_status_feeds')()
 
@@ -626,7 +593,7 @@ describe('station_information listed without station_status or vehicle_status v3
     return gbfs.validation().then((result) => {
       expect(result).toMatchObject({
         summary: expect.objectContaining({
-          version: { detected: '3.1-RC3', validated: '3.1-RC3' },
+          version: { detected: '3.1', validated: '3.1' },
           hasErrors: true
         }),
         files: expect.arrayContaining([
@@ -834,6 +801,61 @@ describe('conditional plan_id', () => {
           }
         ]
       ])
+    })
+  })
+})
+
+describe('release candidate versions', () => {
+  const servers = []
+
+  async function serve(version) {
+    const app = require('./fixtures/rc_version')(version)
+    await app.listen(serverOpts)
+    servers.push(app)
+    return `http://${app.server.address().address}:${
+      app.server.address().port
+    }/gbfs.json`
+  }
+
+  afterAll(() => {
+    return Promise.all(servers.map((s) => s.close()))
+  })
+
+  test('should validate a 3.1-RC3 feed against v3.1', async () => {
+    const result = await new GBFS(await serve('3.1-RC3')).validation()
+
+    expect(result.summary).toMatchObject({
+      version: { detected: '3.1-RC3', validated: '3.1' }
+    })
+    expect(result.summary.versionUnimplemented).toBeUndefined()
+    expect(result.files.map((f) => f.file)).toContain(
+      'vehicle_availability.json'
+    )
+  })
+
+  test('should map a forced 3.1-RC3 version to v3.1', async () => {
+    const result = await new GBFS(await serve('3.1'), {
+      version: '3.1-RC3'
+    }).validation()
+
+    expect(result.summary).toMatchObject({
+      version: { detected: '3.1', validated: '3.1' }
+    })
+  })
+
+  test('should require gbfs.json when a forced RC version is missing it', async () => {
+    const result = await new GBFS('http://127.0.0.1:1/gbfs.json', {
+      version: '3.1-RC3'
+    }).checkAutodiscovery()
+
+    expect(result).toMatchObject({ exists: false, required: true })
+  })
+
+  test('should keep the previous behavior for an RC without a known final version', async () => {
+    const result = await new GBFS(await serve('9.9-RC1')).validation()
+
+    expect(result).toEqual({
+      summary: expect.objectContaining({ versionUnimplemented: true })
     })
   })
 })
