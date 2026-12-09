@@ -844,9 +844,12 @@ describe('release candidate versions', () => {
   })
 
   test('should require gbfs.json when a forced RC version is missing it', async () => {
-    const result = await new GBFS('http://127.0.0.1:1/gbfs.json', {
+    const gbfs = new GBFS('http://127.0.0.1:1/gbfs.json', {
       version: '3.1-RC3'
-    }).checkAutodiscovery()
+    })
+    // got's default retries fire after the test ends and break other suites.
+    gbfs.gotOptions.retry = 0
+    const result = await gbfs.checkAutodiscovery()
 
     expect(result).toMatchObject({ exists: false, required: true })
   })
