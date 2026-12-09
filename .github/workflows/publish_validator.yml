@@ -69,8 +69,12 @@ jobs:
                 node-version: '24.22.3'
                 registry-url: 'https://registry.npmjs.org'
 
+            # Yarn 1 errors on the unset ${NODE_AUTH_TOKEN} in the .npmrc written by
+            # setup-node; publishing authenticates via OIDC, so a placeholder is enough.
             - name: Install dependencies
               run: yarn
+              env:
+                NODE_AUTH_TOKEN: placeholder-for-yarn
 
             # Ensure npm 11.5.1 or later is installed for OIDC support
             - name: Update npm
