@@ -3,7 +3,7 @@ module.exports = ({ pricingPlans }) => {
     $id: 'pricing_plan_id.json#',
     $merge: {
       source: {
-        $ref: 'https://github.com/MobilityData/gbfs/blob/v3.2-RC/gbfs.md#vehicle_typesjson'
+        $ref: 'https://github.com/MobilityData/gbfs-json-schema/blob/master/v3.2-RC/vehicle_types.json'
       },
       with: {
         properties: {
