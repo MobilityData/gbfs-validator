@@ -196,3 +196,68 @@ describe('exaustive feed', () => {
     })
   })
 })
+
+describe('manifest and gbfs_versions listing a newer version', () => {
+  let gbfsFeedServer
+
+  beforeAll(async () => {
+    const { MockRequests } = require('./fixtures/v3.0/exaustive')
+    class NewerVersionMockRequests extends MockRequests {
+      manifest(...args) {
+        const json = super.manifest(...args)
+
+        json.data.datasets[0].versions.push({
+          version: '3.2-RC',
+          url: `${args[0].basePath}/v3.2-RC/gbfs.json`
+        })
+
+        return json
+      }
+
+      gbfs_versions(...args) {
+        const json = super.gbfs_versions(...args)
+
+        json.data.versions.push({
+          version: '3.2-RC',
+          url: `${args[0].basePath}/v3.2-RC/gbfs.json`
+        })
+
+        return json
+      }
+    }
+
+    let mockRequests = new NewerVersionMockRequests()
+
+    gbfsFeedServer = mockRequests.build()
+
+    await gbfsFeedServer.listen(serverOpts)
+  })
+
+  afterAll(() => {
+    return gbfsFeedServer.close()
+  })
+
+  test('should validate feed', async () => {
+    const url = `http://${gbfsFeedServer.server.address().address}:${
+      gbfsFeedServer.server.address().port
+    }`
+    const gbfs = new GBFS(`${url}/gbfs.json`)
+
+    expect.assertions(3)
+
+    return gbfs.validation().then(result => {
+      expect(get_errors(result)).toEqual([])
+
+      expect(result.files.map(f => f.file)).toEqual(
+        expect.arrayContaining(['manifest.json', 'gbfs_versions.json'])
+      )
+
+      expect(result).toMatchObject({
+        summary: expect.objectContaining({
+          version: { detected: '3.0', validated: '3.0' },
+          hasErrors: false
+        })
+      })
+    })
+  })
+})
